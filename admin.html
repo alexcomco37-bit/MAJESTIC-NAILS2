@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF7F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Admin MAJESTIC" />
+  <title>MAJESTIC NAILS • Panel Admin</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF7F5',
+            ivory: '#FFFDFB',
+            sand: '#F0E8E2',
+            champagne: '#C8A28E',
+            champagneDark: '#A67E69',
+            gold: '#D4AF37',
+            charcoal: '#2A2321',
+            muted: '#7D706A',
+          },
+          boxShadow: {
+            app: '0 0 40px -10px rgba(42, 35, 33, 0.14)',
+            soft: '0 8px 24px -8px rgba(42, 35, 33, 0.08)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html, body {
+      height: auto;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      background-color: #EFE8E3;
+    }
+
+    @media (max-width: 480px) {
+      html, body {
+        background-color: #FAF7F5;
+      }
+    }
+
+    body {
+      color: #2A2321;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-champagne/25 selection:text-charcoal">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none"></div>
+
+  <!-- Mobile-First Admin Shell -->
+  <div class="w-full max-w-md mx-auto min-h-screen bg-cream shadow-app relative flex flex-col overflow-visible">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-sand px-4 py-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-charcoal text-white flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5 text-champagne"></i>
+          </div>
+          <div>
+            <h1 class="font-serif text-2xl font-bold text-charcoal leading-none">MAJESTIC ADMIN</h1>
+            <p class="text-[10px] text-muted tracking-[0.12em] uppercase mt-1 font-medium">Gestión Privada</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="btn-lock-session"
+          onclick="lockAdminSession()"
+          class="hidden items-center gap-1 px-3 py-1.5 rounded-xl border border-sand bg-cream text-xs font-semibold text-charcoal hover:border-rose-300 hover:text-rose-600 transition-all"
+        >
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Salir</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- PIN Lock Screen -->
+    <section id="pin-gate" class="flex-1 flex items-center justify-center px-4 py-12">
+      <div class="w-full bg-ivory rounded-3xl p-6 shadow-soft border border-sand space-y-5 text-center fade-in">
+        <div class="w-14 h-14 rounded-2xl bg-sand/70 text-champagneDark flex items-center justify-center mx-auto">
+          <i data-lucide="lock" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <h2 class="font-serif text-3xl font-bold text-charcoal">Acceso Administrador</h2>
+          <p class="text-xs text-muted mt-1">Ingresa tu PIN para administrar citas, horarios y servicios.</p>
+          <p class="text-[10px] text-champagneDark font-medium mt-1.5">PIN inicial: 2026 (cámbialo abajo tras entrar)</p>
+        </div>
+
+        <form onsubmit="unlockAdmin(event)" class="space-y-3">
+          <input
+            type="password"
+            id="pin-input"
+            inputmode="numeric"
+            maxlength="12"
+            required
+            placeholder="••••"
+            class="w-full text-center tracking-[0.35em] text-lg font-bold px-4 py-3.5 rounded-2xl border border-sand bg-cream text-charcoal focus:outline-none focus:ring-2 focus:ring-champagne/50"
+          />
+          <button
+            type="submit"
+            class="w-full py-3.5 rounded-2xl bg-charcoal text-white text-sm font-semibold hover:bg-charcoal/90 active:scale-[0.99] transition-all"
+          >
+            Entrar al Panel
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Admin Dashboard (Hidden until PIN verified) -->
+    <main id="admin-dashboard" class="hidden flex-1 w-full px-4 pt-5 pb-40 space-y-5 overflow-visible fade-in">
+
+      <!-- Top Actions: WhatsApp & Change PIN -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="openSettingsModal()"
+          class="flex-1 py-2.5 px-3 rounded-2xl bg-ivory border border-sand text-xs font-semibold text-charcoal shadow-sm flex items-center justify-center gap-1.5"
+        >
+          <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
+          <span>WhatsApp</span>
+        </button>
+        <button
+          type="button"
+          onclick="openPinModal()"
+          class="flex-1 py-2.5 px-3 rounded-2xl bg-ivory border border-sand text-xs font-semibold text-charcoal shadow-sm flex items-center justify-center gap-1.5"
+        >
+          <i data-lucide="key-round" class="w-4 h-4 text-champagneDark"></i>
+          <span>Cambiar PIN</span>
+        </button>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-ivory rounded-3xl p-4 shadow-soft border border-sand/80">
+          <div class="flex items-center gap-1.5 text-[11px] text-muted mb-1">
+            <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-champagne"></i>
+            <span>Citas Hoy</span>
+          </div>
+          <p id="kpi-today-count" class="font-serif text-3xl font-bold text-charcoal leading-none">0</p>
+        </div>
+        <div class="bg-ivory rounded-3xl p-4 shadow-soft border border-sand/80">
+          <div class="flex items-center gap-1.5 text-[11px] text-muted mb-1">
+            <i data-lucide="banknote" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Total Activo</span>
+          </div>
+          <p id="kpi-total-revenue" class="font-serif text-2xl font-bold text-charcoal leading-none">$0</p>
+        </div>
+      </div>
+
+      <!-- Block Time Slot -->
+      <div class="bg-ivory rounded-3xl p-4 shadow-soft border border-sand/80 space-y-3">
+        <h2 class="font-serif text-xl font-semibold text-charcoal flex items-center gap-2">
+          <i data-lucide="ban" class="w-4 h-4 text-champagne"></i>
+          <span>Bloquear Horario</span>
+        </h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <input
+            type="date"
+            id="block-date"
+            class="px-3 py-2.5 rounded-2xl border border-sand bg-cream text-xs font-medium text-charcoal"
+          />
+          <select
+            id="block-time"
+            class="px-3 py-2.5 rounded-2xl border border-sand bg-cream text-xs font-medium text-charcoal"
+          ></select>
+        </div>
+        <button
+          type="button"
+          onclick="addBlockedSlot()"
+          class="w-full py-2.5 rounded-2xl bg-charcoal text-white text-xs font-semibold hover:bg-charcoal/90 flex items-center justify-center gap-1.5"
+        >
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span>Bloquear este espacio</span>
+        </button>
+        <div id="blocked-slots-list" class="flex flex-wrap gap-1.5 pt-1"></div>
+      </div>
+
+      <!-- Appointments -->
+      <div class="space-y-3">
+        <h2 class="font-serif text-xl font-semibold text-charcoal">Reservas Recibidas</h2>
+        <div id="admin-bookings-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Service Management (CRUD + JSON Export/Import) -->
+      <div class="bg-ivory rounded-3xl p-4 shadow-soft border border-sand/80 space-y-4">
+        <div class="space-y-2.5">
+          <div>
+            <h2 class="font-serif text-xl font-semibold text-charcoal flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 text-champagne"></i>
+              <span>Gestión de Servicios</span>
+            </h2>
+            <p class="text-[11px] text-muted mt-0.5">Sincronizado con <code>index.html</code> en este dispositivo vía <code>localStorage</code>.</p>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onclick="openServiceModal()"
+              class="py-2.5 px-2 rounded-2xl bg-charcoal text-white text-xs font-semibold flex items-center justify-center gap-1"
+            >
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Añadir</span>
+            </button>
+            <button
+              type="button"
+              onclick="copyServicesJSON()"
+              class="py-2.5 px-2 rounded-2xl border border-sand bg-cream text-charcoal text-xs font-semibold flex items-center justify-center gap-1"
+            >
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-champagneDark"></i>
+              <span>Copiar JSON</span>
+            </button>
+            <button
+              type="button"
+              onclick="openImportModal()"
+              class="py-2.5 px-2 rounded-2xl border border-sand bg-cream text-charcoal text-xs font-semibold flex items-center justify-center gap-1"
+            >
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-champagneDark"></i>
+              <span>Importar</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-services-list" class="space-y-2.5 pb-10"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Add/Edit Service -->
+  <div id="modal-service" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-charcoal/55 backdrop-blur-sm">
+    <div class="bg-ivory rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 shadow-2xl fade-in border border-sand max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="service-modal-title" class="font-serif text-2xl font-bold text-charcoal">Añadir Servicio</h3>
+        <button type="button" onclick="closeServiceModal()" class="p-1.5 rounded-full hover:bg-sand text-muted">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="service-form" onsubmit="saveServiceForm(event)" class="space-y-3.5">
+        <input type="hidden" id="service-form-id" />
+
+        <div>
+          <label class="block text-xs font-semibold text-charcoal mb-1">Nombre del servicio <span class="text-rose-500">*</span></label>
+          <input type="text" id="service-form-name" required class="w-full px-3.5 py-2.5 rounded-2xl border border-sand bg-cream text-sm text-charcoal" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-charcoal mb-1">Etiqueta</label>
+            <input type="text" id="service-form-tag" placeholder="Favorito, Spa" class="w-full px-3.5 py-2.5 rounded-2xl border border-sand bg-cream text-sm text-charcoal" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-charcoal mb-1">Icono</label>
+            <select id="service-form-icon" class="w-full px-3 py-2.5 rounded-2xl border border-sand bg-cream text-sm text-charcoal">
+              <option value="sparkles">Brillo</option>
+              <option value="gem">Diamante</option>
+              <option value="feather">Ligero</option>
+              <option value="shield-check">Refuerzo</option>
+              <option value="heart">Spa / Pies</option>
+              <option value="eraser">Retiro</option>
+              <option value="palette">Nail Art</option>
+              <option value="star">Destacado</option>
+              <option value="wand-2">Mantenimiento</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-charcoal mb-1">Descripción corta</label>
+          <textarea id="service-form-desc" rows="2" class="w-full px-3.5 py-2.5 rounded-2xl border border-sand bg-cream text-sm text-charcoal resize-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-charcoal mb-1">Precio (COP) <span class="text-rose-500">*</span></label>
+            <input type="number" id="service-form-price" required min="0" step="1000" class="w-full px-3.5 py-2.5 rounded-2xl border border-sand bg-cream text-sm text-charcoal" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-charcoal mb-1">Duración (min) <span class="text-rose-500">*</span></label>
+            <input type="number" id="service-form-duration" required min="5" step="5" class="w-full px-3.5 py-2.5 rounded-2xl border border-sand bg-cream text-sm text-charcoal" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2.5 cursor-pointer pt-1">
+          <input type="checkbox" id="service-form-active" checked class="w-4 h-4 rounded border-sand accent-champagne" />
+          <span class="text-xs font-medium text-charcoal">Servicio activo (visible en index.html)</span>
+        </label>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeServiceModal()" class="flex-1 py-3 rounded-2xl border border-sand text-xs font-semibold text-muted">Cancelar</button>
+          <button type="submit" class="flex-1 py-3 rounded-2xl bg-charcoal text-white text-xs font-semibold">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Import JSON -->
+  <div id="modal-import" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/55 backdrop-blur-sm">
+    <div class="bg-ivory rounded-3xl max-w-md w-full p-5 shadow-2xl fade-in border border-sand space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-2xl font-bold text-charcoal">Importar Servicios (JSON)</h3>
+        <button type="button" onclick="closeImportModal()" class="p-1.5 rounded-full hover:bg-sand text-muted">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-muted">Pega un arreglo JSON válido de servicios para reemplazar o restaurar el catálogo.</p>
+      <textarea id="import-json-textarea" rows="7" placeholder='[{"id":"semi-manos","name":"Semipermanente Manos","price":45000,"duration":60,"active":true}]' class="w-full p-3 rounded-2xl border border-sand bg-cream text-xs font-mono text-charcoal"></textarea>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeImportModal()" class="flex-1 py-2.5 rounded-2xl border border-sand text-xs font-semibold text-muted">Cancelar</button>
+        <button type="button" onclick="importServicesJSON()" class="flex-1 py-2.5 rounded-2xl bg-charcoal text-white text-xs font-semibold">Importar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: WhatsApp Settings -->
+  <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/55 backdrop-blur-sm">
+    <div class="bg-ivory rounded-3xl max-w-sm w-full p-6 shadow-2xl fade-in border border-sand">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-serif text-2xl font-bold text-charcoal">WhatsApp del Estudio</h3>
+        <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-full hover:bg-sand text-muted">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-muted mb-4">Número con código de país (sin "+" ni espacios) donde llegarán las citas.</p>
+      <input type="tel" id="settings-whatsapp-input" inputmode="numeric" placeholder="573001234567" class="w-full px-4 py-3 rounded-2xl border border-sand bg-cream text-sm font-medium text-charcoal mb-5" />
+      <div class="flex gap-2">
+        <button type="button" onclick="closeSettingsModal()" class="flex-1 py-2.5 rounded-2xl border border-sand text-xs font-semibold text-muted">Cancelar</button>
+        <button type="button" onclick="saveOwnerWhatsApp()" class="flex-1 py-2.5 rounded-2xl bg-charcoal text-white text-xs font-semibold">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Change PIN -->
+  <div id="modal-pin" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/55 backdrop-blur-sm">
+    <div class="bg-ivory rounded-3xl max-w-sm w-full p-6 shadow-2xl fade-in border border-sand">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-serif text-2xl font-bold text-charcoal">Cambiar PIN</h3>
+        <button type="button" onclick="closePinModal()" class="p-1.5 rounded-full hover:bg-sand text-muted">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <input type="password" id="new-pin-input" inputmode="numeric" maxlength="12" placeholder="Nuevo PIN (mín. 4 dígitos)" class="w-full px-4 py-3 rounded-2xl border border-sand bg-cream text-sm font-medium text-charcoal mb-5" />
+      <div class="flex gap-2">
+        <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-2xl border border-sand text-xs font-semibold text-muted">Cancelar</button>
+        <button type="button" onclick="saveNewPin()" class="flex-1 py-2.5 rounded-2xl bg-charcoal text-white text-xs font-semibold">Guardar PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_SERVICES = [
+      { id: 'semi-manos', name: 'Semipermanente Manos', desc: 'Limpieza en seco, cutícula y esmaltado de larga duración.', price: 45000, duration: 60, icon: 'sparkles', tag: 'Favorito', active: true },
+      { id: 'acrilicas', name: 'Acrílicas Esculpidas', desc: 'Extensión y estructura personalizada con molde o tip.', price: 110000, duration: 150, icon: 'gem', tag: 'Lujo', active: true },
+      { id: 'poligel', name: 'Poligel / Polygel', desc: 'Técnica híbrida ultraligera, resistente y aspecto natural.', price: 100000, duration: 120, icon: 'feather', tag: 'Tendencia', active: true },
+      { id: 'soft-gel', name: 'Soft Gel / Press On', desc: 'Extensiones flexibles de apariencia impecable y retiro fácil.', price: 85000, duration: 90, icon: 'star', tag: 'Popular', active: true },
+      { id: 'bano-acrilico', name: 'Baño de Acrílico / Refuerzo', desc: 'Capa protectora sobre tu uña natural para evitar quiebres.', price: 65000, duration: 75, icon: 'shield-check', tag: '', active: true },
+      { id: 'pedicure-semi', name: 'Pedicure Semipermanente', desc: 'Spa de pies, limpieza profunda y esmaltado impecable.', price: 55000, duration: 60, icon: 'heart', tag: '', active: true },
+      { id: 'pedicure-spa', name: 'Pedicure Tradicional Spa', desc: 'Exfoliación, hidratación, cutícula y esmaltado tradicional.', price: 40000, duration: 50, icon: 'heart', tag: 'Relax', active: true },
+      { id: 'mantenimiento', name: 'Mantenimiento / Relleno', desc: 'Retoque de crecimiento en acrílico o poligel + cambio de color.', price: 75000, duration: 90, icon: 'wand-2', tag: '', active: true },
+      { id: 'retiro-seguro', name: 'Retiro Seguro + Hidratación', desc: 'Remoción cuidando la lámina natural con aceite nutritivo.', price: 25000, duration: 30, icon: 'eraser', tag: '', active: true },
+      { id: 'nail-art', name: 'Diseño a Mano Alzada / Nail Art', desc: 'Francesa, efecto perla, aura nails o cristales por uña/set.', price: 15000, duration: 20, icon: 'palette', tag: 'Extra', active: true },
+    ];
+
+    const TIME_SLOTS = ['09:00 AM', '10:30 AM', '12:00 PM', '02:00 PM', '03:30 PM', '05:00 PM', '06:30 PM'];
+
+    const STORAGE_KEYS = {
+      services: 'majestic_nails_services_v1',
+      appointments: 'majestic_nails_appointments_v1',
+      legacyBookings: 'majestic_nails_bookings_v1',
+      blocked: 'majestic_nails_blocked_v1',
+      whatsapp: 'majestic_nails_whatsapp_v1',
+      pin: 'majestic_nails_admin_pin_v1',
+    };
+
+    const SESSION_KEY = 'majestic_nails_admin_auth_v1';
+
+    function loadFromStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveToStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.error('Error saving:', e);
+      }
+    }
+
+    function loadServices() {
+      const saved = loadFromStorage(STORAGE_KEYS.services, null);
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+      saveToStorage(STORAGE_KEYS.services, DEFAULT_SERVICES);
+      return [...DEFAULT_SERVICES];
+    }
+
+    function loadAppointments() {
+      const primary = loadFromStorage(STORAGE_KEYS.appointments, null);
+      if (Array.isArray(primary)) return primary;
+      const legacy = loadFromStorage(STORAGE_KEYS.legacyBookings, []);
+      return Array.isArray(legacy) ? legacy : [];
+    }
+
+    let services = loadServices();
+    let appointments = loadAppointments();
+    let blockedSlots = loadFromStorage(STORAGE_KEYS.blocked, []);
+    let ownerWhatsApp = loadFromStorage(STORAGE_KEYS.whatsapp, '573001234567');
+
+    function formatCOP(amount) {
+      return '$' + Number(amount || 0).toLocaleString('es-CO') + ' COP';
+    }
+
+    function formatCOPShort(amount) {
+      return '$' + Number(amount || 0).toLocaleString('es-CO');
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset();
+      return new Date(d.getTime() - offset * 60000).toISOString().split('T')[0];
+    }
+
+    function formatDateHuman(isoDate) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = { info: 'bg-charcoal text-white', error: 'bg-rose-600 text-white', success: 'bg-emerald-600 text-white' };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-lg text-xs font-medium text-center fade-in ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2600);
+    }
+
+    // PIN Gate
+    function getStoredPin() {
+      return localStorage.getItem(STORAGE_KEYS.pin) || '2026';
+    }
+
+    function unlockAdmin(e) {
+      e.preventDefault();
+      const input = document.getElementById('pin-input').value.trim();
+      if (input === getStoredPin()) {
+        sessionStorage.setItem(SESSION_KEY, '1');
+        document.getElementById('pin-input').value = '';
+        syncAuthView();
+        showToast('Sesión de administrador iniciada.', 'success');
+      } else {
+        showToast('PIN incorrecto.', 'error');
+      }
+    }
+
+    function lockAdminSession() {
+      sessionStorage.removeItem(SESSION_KEY);
+      syncAuthView();
+      showToast('Sesión cerrada.', 'info');
+    }
+
+    function syncAuthView() {
+      const isAuth = sessionStorage.getItem(SESSION_KEY) === '1';
+      document.getElementById('pin-gate').classList.toggle('hidden', isAuth);
+      document.getElementById('admin-dashboard').classList.toggle('hidden', !isAuth);
+      document.getElementById('btn-lock-session').classList.toggle('hidden', !isAuth);
+      document.getElementById('btn-lock-session').classList.toggle('flex', isAuth);
+      if (isAuth) renderAdminPanel();
+      lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const blockDateInput = document.getElementById('block-date');
+      const today = getTodayISO();
+      blockDateInput.min = today;
+      blockDateInput.value = today;
+      document.getElementById('block-time').innerHTML = TIME_SLOTS.map((t) => `<option value="${t}">${t}</option>`).join('');
+      syncAuthView();
+    });
+
+    function getStatusBadge(status) {
+      const map = {
+        Pendiente: 'bg-amber-50 text-amber-700 border-amber-200',
+        Confirmada: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Completada: 'bg-sky-50 text-sky-700 border-sky-200',
+        Cancelada: 'bg-rose-50 text-rose-600 border-rose-200',
+      };
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${map[status] || map.Pendiente}">${status}</span>`;
+    }
+
+    function renderAdminPanel() {
+      services = loadServices();
+      appointments = loadAppointments();
+      blockedSlots = loadFromStorage(STORAGE_KEYS.blocked, []);
+
+      const today = getTodayISO();
+      const activeToday = appointments.filter((b) => b.date === today && b.status !== 'Cancelada').length;
+      const totalRevenue = appointments.filter((b) => b.status !== 'Cancelada').reduce((sum, b) => sum + Number(b.totalPrice || 0), 0);
+
+      document.getElementById('kpi-today-count').textContent = activeToday;
+      document.getElementById('kpi-total-revenue').textContent = formatCOPShort(totalRevenue);
+
+      document.getElementById('blocked-slots-list').innerHTML = blockedSlots.length === 0
+        ? `<span class="text-[11px] text-muted italic">Sin horarios bloqueados.</span>`
+        : blockedSlots.map((bl, idx) => `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sand/70 text-[10px] font-semibold text-charcoal">
+              ${bl.date} • ${bl.time}
+              <button type="button" onclick="removeBlockedSlot(${idx})" class="hover:text-rose-600"><i data-lucide="x" class="w-3 h-3"></i></button>
+            </span>
+          `).join('');
+
+      document.getElementById('admin-bookings-list').innerHTML = appointments.length === 0
+        ? `<div class="bg-ivory rounded-3xl p-6 text-center border border-sand text-xs text-muted">No hay reservas todavía.</div>`
+        : appointments.map((b) => `
+            <div class="bg-ivory rounded-3xl p-4 shadow-soft border border-sand/80 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-bold text-champagneDark">${b.id}</span>
+                    ${getStatusBadge(b.status)}
+                  </div>
+                  <h3 class="font-semibold text-sm text-charcoal mt-0.5">${b.clientName}</h3>
+                  <p class="text-[11px] text-muted">+57 ${b.clientPhone} • <span class="capitalize">${formatDateHuman(b.date)}</span> ${b.time}</p>
+                </div>
+                <span class="font-serif text-lg font-bold text-charcoal shrink-0">${formatCOPShort(b.totalPrice)}</span>
+              </div>
+              <p class="text-[11px] text-muted">${(b.services || []).map((s) => s.name).join(' • ')}</p>
+              ${b.notes ? `<p class="text-[11px] italic text-charcoal bg-cream px-3 py-1.5 rounded-xl">“${b.notes}”</p>` : ''}
+              <div class="flex flex-wrap gap-1.5 pt-2 border-t border-sand">
+                ${b.status === 'Pendiente' ? `<button type="button" onclick="updateBookingStatus('${b.id}', 'Confirmada')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-semibold">Confirmar</button>` : ''}
+                ${(b.status === 'Pendiente' || b.status === 'Confirmada') ? `
+                  <button type="button" onclick="updateBookingStatus('${b.id}', 'Completada')" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[11px] font-semibold">Completar</button>
+                  <button type="button" onclick="updateBookingStatus('${b.id}', 'Cancelada')" class="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 text-[11px] font-semibold">Cancelar</button>
+                ` : ''}
+              </div>
+            </div>
+          `).join('');
+
+      renderAdminServices();
+      lucide.createIcons();
+    }
+
+    function updateBookingStatus(id, newStatus) {
+      appointments = loadAppointments();
+      const idx = appointments.findIndex((b) => b.id === id);
+      if (idx !== -1) {
+        appointments[idx].status = newStatus;
+        saveToStorage(STORAGE_KEYS.appointments, appointments);
+        saveToStorage(STORAGE_KEYS.legacyBookings, appointments);
+        renderAdminPanel();
+        showToast(`Cita ${id}: ${newStatus}`, 'success');
+      }
+    }
+
+    function addBlockedSlot() {
+      const date = document.getElementById('block-date').value;
+      const time = document.getElementById('block-time').value;
+      if (!date || !time) return;
+      blockedSlots = loadFromStorage(STORAGE_KEYS.blocked, []);
+      if (blockedSlots.some((bl) => bl.date === date && bl.time === time)) {
+        showToast('Ese horario ya está bloqueado.', 'info');
+        return;
+      }
+      blockedSlots.push({ date, time });
+      saveToStorage(STORAGE_KEYS.blocked, blockedSlots);
+      renderAdminPanel();
+      showToast('Horario bloqueado.', 'success');
+    }
+
+    function removeBlockedSlot(idx) {
+      blockedSlots = loadFromStorage(STORAGE_KEYS.blocked, []);
+      blockedSlots.splice(idx, 1);
+      saveToStorage(STORAGE_KEYS.blocked, blockedSlots);
+      renderAdminPanel();
+      showToast('Horario liberado.', 'info');
+    }
+
+    // Service CRUD
+    function renderAdminServices() {
+      const container = document.getElementById('admin-services-list');
+      container.innerHTML = services.map((s) => {
+        const isActive = s.active !== false;
+        return `
+          <div class="p-3.5 rounded-2xl border flex flex-col gap-2.5 ${isActive ? 'bg-cream/60 border-sand' : 'bg-sand/30 border-sand opacity-75'}">
+            <div class="flex items-start gap-2.5">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isActive ? 'bg-ivory text-champagneDark border border-sand' : 'bg-sand text-muted'}">
+                <i data-lucide="${s.icon || 'sparkles'}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h3 class="font-semibold text-xs text-charcoal ${isActive ? '' : 'line-through'}">${s.name}</h3>
+                  <span class="text-[9px] px-1.5 py-0.5 rounded-full font-semibold ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'}">${isActive ? 'Activo' : 'Pausado'}</span>
+                </div>
+                <p class="text-[11px] font-semibold text-charcoal mt-0.5">${formatCOP(s.price)} • ${s.duration} min</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-sand/70">
+              <button type="button" onclick="toggleServiceActive('${s.id}')" class="px-2.5 py-1.5 rounded-xl border border-sand bg-ivory text-[11px] font-semibold text-charcoal">${isActive ? 'Pausar' : 'Activar'}</button>
+              <button type="button" onclick="openServiceModal('${s.id}')" class="p-1.5 rounded-xl border border-sand bg-ivory text-champagneDark"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+              <button type="button" onclick="deleteService('${s.id}')" class="p-1.5 rounded-xl border border-rose-200 bg-ivory text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openServiceModal(id = null) {
+      const title = document.getElementById('service-modal-title');
+      if (id) {
+        const s = services.find((item) => item.id === id);
+        if (!s) return;
+        title.textContent = 'Editar Servicio';
+        document.getElementById('service-form-id').value = s.id;
+        document.getElementById('service-form-name').value = s.name;
+        document.getElementById('service-form-tag').value = s.tag || '';
+        document.getElementById('service-form-icon').value = s.icon || 'sparkles';
+        document.getElementById('service-form-desc').value = s.desc || '';
+        document.getElementById('service-form-price').value = s.price;
+        document.getElementById('service-form-duration').value = s.duration;
+        document.getElementById('service-form-active').checked = s.active !== false;
+      } else {
+        title.textContent = 'Añadir Servicio';
+        document.getElementById('service-form').reset();
+        document.getElementById('service-form-id').value = '';
+        document.getElementById('service-form-icon').value = 'sparkles';
+        document.getElementById('service-form-active').checked = true;
+      }
+      const modal = document.getElementById('modal-service');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeServiceModal() {
+      const modal = document.getElementById('modal-service');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveServiceForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('service-form-id').value;
+      const name = document.getElementById('service-form-name').value.trim();
+      const tag = document.getElementById('service-form-tag').value.trim();
+      const icon = document.getElementById('service-form-icon').value;
+      const desc = document.getElementById('service-form-desc').value.trim();
+      const price = Number(document.getElementById('service-form-price').value);
+      const duration = Number(document.getElementById('service-form-duration').value);
+      const active = document.getElementById('service-form-active').checked;
+
+      if (id) {
+        const idx = services.findIndex((s) => s.id === id);
+        if (idx !== -1) services[idx] = { ...services[idx], name, tag, icon, desc, price, duration, active };
+        showToast('Servicio actualizado.', 'success');
+      } else {
+        services.push({ id: 'srv-' + Date.now(), name, tag, icon, desc, price, duration, active });
+        showToast('Servicio añadido.', 'success');
+      }
+
+      saveToStorage(STORAGE_KEYS.services, services);
+      closeServiceModal();
+      renderAdminPanel();
+    }
+
+    function toggleServiceActive(id) {
+      const idx = services.findIndex((s) => s.id === id);
+      if (idx === -1) return;
+      services[idx].active = services[idx].active === false;
+      saveToStorage(STORAGE_KEYS.services, services);
+      renderAdminPanel();
+      showToast('Estado actualizado.', 'info');
+    }
+
+    function deleteService(id) {
+      services = services.filter((s) => s.id !== id);
+      saveToStorage(STORAGE_KEYS.services, services);
+      renderAdminPanel();
+      showToast('Servicio eliminado.', 'info');
+    }
+
+    function copyServicesJSON() {
+      const jsonText = JSON.stringify(services, null, 2);
+      const textarea = document.createElement('textarea');
+      textarea.value = jsonText;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('JSON de servicios copiado.', 'success');
+      } catch (e) {
+        showToast('No se pudo copiar el JSON.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function openImportModal() {
+      document.getElementById('import-json-textarea').value = '';
+      const modal = document.getElementById('modal-import');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeImportModal() {
+      const modal = document.getElementById('modal-import');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function importServicesJSON() {
+      const raw = document.getElementById('import-json-textarea').value.trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Invalid array');
+        services = parsed;
+        saveToStorage(STORAGE_KEYS.services, services);
+        closeImportModal();
+        renderAdminPanel();
+        showToast('Servicios importados correctamente.', 'success');
+      } catch (e) {
+        showToast('JSON inválido. Revisa el formato.', 'error');
+      }
+    }
+
+    // WhatsApp & PIN modals
+    function openSettingsModal() {
+      document.getElementById('settings-whatsapp-input').value = ownerWhatsApp;
+      const modal = document.getElementById('modal-settings');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('modal-settings');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveOwnerWhatsApp() {
+      const val = document.getElementById('settings-whatsapp-input').value.replace(/\D/g, '');
+      if (val.length < 10) {
+        showToast('Ingresa un número válido.', 'error');
+        return;
+      }
+      ownerWhatsApp = val;
+      saveToStorage(STORAGE_KEYS.whatsapp, ownerWhatsApp);
+      closeSettingsModal();
+      showToast('WhatsApp actualizado.', 'success');
+    }
+
+    function openPinModal() {
+      document.getElementById('new-pin-input').value = '';
+      const modal = document.getElementById('modal-pin');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePinModal() {
+      const modal = document.getElementById('modal-pin');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveNewPin() {
+      const pin = document.getElementById('new-pin-input').value.trim();
+      if (pin.length < 4) {
+        showToast('El PIN debe tener al menos 4 caracteres.', 'error');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.pin, pin);
+      closePinModal();
+      showToast('PIN actualizado.', 'success');
+    }
+  </script>
+</body>
+</html>
