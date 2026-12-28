@@ -356,11 +356,12 @@
         return `
           <div onclick="toggleService('${s.id}')" class="p-4 rounded-2xl border transition cursor-pointer flex items-start gap-3 ${active ? 'bg-[#3D312E] text-white border-[#3D312E]' : 'bg-white border-[#EADBC8]'}">
             <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${active ? 'bg-white/15' : 'bg-[#FAF6F2]'}">
-              <i data-lucide="${s.icon \vert{}\vert{} 'sparkles'}" class="w-5 h-5 ${active ? 'text-[#EADBC8]' : 'text-[#8C776F]'}"></i>
+              <i data-lucide="${s.icon || 'sparkles'}" class="w-5 h-5 ${active ? 'text-[#EADBC8]' : 'text-[#8C776F]'}"></i>
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <h3 class="text-sm font-semibold truncate">${s.name}</h3>${s.tag ? `<span class="text-[10px] px-2 py-0.5 rounded-full uppercase ${active ? 'bg-[#EADBC8] text-[#3D312E]' : 'bg-[#FAF6F2] text-[#6E5A53]'}">${s.tag}</span>` : ''}
+                <h3 class="text-sm font-semibold truncate">${s.name}</h3>
+                ${s.tag ? `<span class="text-[10px] px-2 py-0.5 rounded-full uppercase ${active ? 'bg-[#EADBC8] text-[#3D312E]' : 'bg-[#FAF6F2] text-[#6E5A53]'}">${s.tag}</span>` : ''}
               </div>
               <p class="text-[11px] mt-0.5 ${active ? 'text-white/80' : 'text-[#6E5A53]'}">${s.desc || ''}</p>
               <div class="flex items-center justify-between mt-2 text-xs font-semibold">
@@ -387,8 +388,27 @@
     function updateBar() {
       const chosen = services.filter(s => selectedIds.includes(s.id));
       const total = chosen.reduce((acc, s) => acc + Number(s.price || 0), 0);
-      document.getElementById('bar-count').textContent = `${chosen.length} servicio${chosen.length === 1 ? '' : 's'}`; document.getElementById('bar-total').textContent = formatCOP(total); const btn = document.getElementById('bar-btn'); if (currentStep === 1) { btn.textContent = 'Continuar'; btn.disabled = chosen.length === 0; } else if (currentStep === 2) { btn.textContent = 'Siguiente'; btn.disabled = !selectedDate \vert{}\vert{} !selectedTime; } else if (currentStep === 3) { btn.textContent = 'Confirmar Cita'; btn.disabled = false; } }  function goStep(step) { currentStep = step; [1, 2, 3, 4].forEach(n => { document.getElementById(`step-${n}`).classList.toggle('hidden', n !== step);
-        document.getElementById(`st-${n}`).classList.toggle('text-[#3D312E]', n === step); document.getElementById(`st-${n}`).classList.toggle('font-bold', n === step);
+      document.getElementById('bar-count').textContent = `${chosen.length} servicio${chosen.length === 1 ? '' : 's'}`;
+      document.getElementById('bar-total').textContent = formatCOP(total);
+      const btn = document.getElementById('bar-btn');
+      if (currentStep === 1) {
+        btn.textContent = 'Continuar';
+        btn.disabled = chosen.length === 0;
+      } else if (currentStep === 2) {
+        btn.textContent = 'Siguiente';
+        btn.disabled = !selectedDate || !selectedTime;
+      } else if (currentStep === 3) {
+        btn.textContent = 'Confirmar Cita';
+        btn.disabled = false;
+      }
+    }
+
+    function goStep(step) {
+      currentStep = step;
+      [1, 2, 3, 4].forEach(n => {
+        document.getElementById(`step-${n}`).classList.toggle('hidden', n !== step);
+        document.getElementById(`st-${n}`).classList.toggle('text-[#3D312E]', n === step);
+        document.getElementById(`st-${n}`).classList.toggle('font-bold', n === step);
       });
       document.getElementById('bottom-bar').classList.toggle('hidden', step === 4);
       if (step === 2) renderTimeSlots();
@@ -421,7 +441,7 @@
       const total = chosen.reduce((acc, s) => acc + Number(s.price || 0), 0);
       document.getElementById('summary-box').innerHTML = `
         <p class="font-semibold text-[#3D312E]">Resumen de tu cita</p>
-        <p><strong>Fecha:</strong> ${selectedDate} · <strong>Hora:</strong>${selectedTime}</p>
+        <p><strong>Fecha:</strong> ${selectedDate} · <strong>Hora:</strong> ${selectedTime}</p>
         <p><strong>Servicios:</strong> ${chosen.map(s => s.name).join(', ')}</p>
         <p class="font-bold text-sm pt-1">Total: ${formatCOP(total)}</p>
       `;
@@ -453,4 +473,26 @@
         localStorage.setItem(KEYS.appointments, JSON.stringify(list));
 
         const waNum = (localStorage.getItem(KEYS.whatsapp) || '573000000000').replace(/\D/g, '');
-        const msg = `Hola MAJESTIC NAILS! Quiero confirmar mi cita:\n*Nombre:* ${name}\n*Fecha:*${selected
+        const msg = `Hola MAJESTIC NAILS! Quiero confirmar mi cita:\n*Nombre:* ${name}\n*Fecha:* ${selectedDate} a las ${selectedTime}\n*Servicios:* ${appt.services.join(', ')}\n*Total:* ${formatCOP(total)}${notes ? `\n*Notas:* ${notes}` : ''}`;
+        document.getElementById('wa-link').href = `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+        document.getElementById('receipt-box').innerHTML = `
+          <p><strong>Cliente:</strong> ${name}</p>
+          <p><strong>Fecha:</strong> ${selectedDate} · ${selectedTime}</p>
+          <p><strong>Servicios:</strong> ${appt.services.join(', ')}</p>
+          <p class="font-bold pt-1">Total: ${formatCOP(total)}</p>
+        `;
+        goStep(4);
+      }
+    }
+
+    function resetBooking() {
+      selectedIds = [];
+      selectedTime = '';
+      renderServices();
+      goStep(1);
+    }
+
+    function switchTab(tab) {
+      document.getElementById('view-book').classList.toggle('hidden', tab !== 'book');
+      document.getElementById('view-my').classList.toggle('hidden', tab !== 'my');
+      document.getElementById('bottom-bar').classList.toggle('hi
