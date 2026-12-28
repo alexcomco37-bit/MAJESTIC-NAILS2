@@ -65,7 +65,6 @@
         </div>
         <div id="summary-box" class="bg-white p-4 rounded-2xl border border-[#EADBC8] text-xs space-y-1"></div>
       </section>
-
       <!-- Step 4: Confirmation -->
       <section id="step-4" class="hidden text-center space-y-4 py-6">
         <div class="w-14 h-14 mx-auto rounded-full bg-[#EADBC8] flex items-center justify-center">
@@ -80,13 +79,11 @@
         <button onclick="resetBooking()" class="text-xs text-[#6E5A53] underline block mx-auto mt-2">Hacer otra reserva</button>
       </section>
     </main>
-
     <!-- My Appointments View -->
     <main id="view-my" class="hidden px-4 pt-5 space-y-3">
       <h2 class="text-sm font-semibold">Mis Citas Guardadas</h2>
       <div id="my-appointments-list" class="space-y-3"></div>
     </main>
-
     <!-- Sticky Bottom Bar -->
     <div id="bottom-bar" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur border-t border-[#EADBC8] p-4 flex items-center justify-between shadow-lg">
       <div>
@@ -96,7 +93,6 @@
       <button id="bar-btn" onclick="handleNext()" class="px-6 py-3 rounded-xl bg-[#3D312E] text-white text-xs font-semibold disabled:opacity-40" disabled>Continuar</button>
     </div>
   </div>
-
   <script>
     const KEYS = {
       services: 'majestic_nails_services_v1',
@@ -104,7 +100,6 @@
       whatsapp: 'majestic_nails_whatsapp_v1',
       appointments: 'majestic_nails_appointments_v1'
     };
-
     const DEFAULT_SERVICES = [
       {
         "id": "semi-manos",
@@ -327,19 +322,15 @@
         "active": true
       }
     ];
-
     const ALL_SLOTS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
-
     let services = DEFAULT_SERVICES;
     let selectedIds = [];
     let currentStep = 1;
     let selectedDate = '';
     let selectedTime = '';
-
     function formatCOP(n) {
       return '$' + Number(n || 0).toLocaleString('es-CO') + ' COP';
     }
-
     function getServices() {
       try {
         const saved = JSON.parse(localStorage.getItem(KEYS.services));
@@ -347,7 +338,6 @@
       } catch (e) {}
       return DEFAULT_SERVICES.filter(s => s.active !== false);
     }
-
     function renderServices() {
       services = getServices();
       const container = document.getElementById('services-list');
@@ -375,7 +365,6 @@
       lucide.createIcons();
       updateBar();
     }
-
     function toggleService(id) {
       if (selectedIds.includes(id)) {
         selectedIds = selectedIds.filter(x => x !== id);
@@ -384,7 +373,6 @@
       }
       renderServices();
     }
-
     function updateBar() {
       const chosen = services.filter(s => selectedIds.includes(s.id));
       const total = chosen.reduce((acc, s) => acc + Number(s.price || 0), 0);
@@ -484,14 +472,12 @@
         goStep(4);
       }
     }
-
     function resetBooking() {
       selectedIds = [];
       selectedTime = '';
       renderServices();
       goStep(1);
     }
-
     function switchTab(tab) {
       document.getElementById('view-book').classList.toggle('hidden', tab !== 'book');
       document.getElementById('view-my').classList.toggle('hidden', tab !== 'my');
